@@ -29,8 +29,6 @@ setup(
         "flask",
         "pyopenssl",
         "setuptools_scm",
-        "requests",  # TODO remove this
-        "pytest",  # TODO remoe this
     ],
     extras_require={},
     classifiers=[
