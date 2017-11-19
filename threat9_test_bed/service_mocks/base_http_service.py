@@ -3,6 +3,7 @@ import multiprocessing
 import socket
 import threading
 import time
+from contextlib import closing
 from wsgiref.simple_server import make_server
 
 from flask import Flask
@@ -12,10 +13,16 @@ from ..gunicorn_server import GunicornServer
 logger = logging.getLogger(__name__)
 
 
+def find_free_port():
+    with closing(socket.socket(socket.AF_INET, socket.SOCK_STREAM)) as s:
+        s.bind(('', 0))
+        return int(s.getsockname()[1])
+
+
 class BaseHttpService:
     def __init__(self, host: str, port: int, app: Flask):
         self.host = host
-        self.port = port
+        self.port = find_free_port() if port == 0 else port
         self.app = app
 
     def _wait_for_service(self):
@@ -72,8 +79,8 @@ class GunicornBasedHttpService(BaseHttpService):
     def __init__(self, host: str, port: int, app: Flask, ssl=False):
         super().__init__(host, port, app)
         self.server = GunicornServer(
-            app=app,
-            bind=f"{host}:{port}",
+            app=self.app,
+            bind=f"{self.host}:{self.port}",
             worker_class="gthread",
             threads=8,
             ssl=ssl,
@@ -99,7 +106,7 @@ class WSGIRefBasedHttpService(BaseHttpService):
     """
     def __init__(self, host: str, port: int, app: Flask):
         super().__init__(host, port, app)
-        self.server = make_server(host, port, app)
+        self.server = make_server(self.host, self.port, self.app)
         self.server_thread = threading.Thread(target=self.server.serve_forever)
 
     def start(self):
