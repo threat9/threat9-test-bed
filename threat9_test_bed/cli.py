@@ -3,7 +3,7 @@ import logging
 import click
 
 from .app import app
-from .gunicorn_server import GunicornServer, generate_devel_ssl_pair
+from .gunicorn_server import GunicornServer
 from .scenarios import HttpScenario
 
 logger = logging.getLogger(__name__)
@@ -32,7 +32,8 @@ def run_http_server(scenario, port):
         app=app,
         bind=f"127.0.0.1:{port}",
         worker_class="gthread",
-        threads=4,
+        threads=8,
+        accesslog="-",
     ).run()
     logger.debug(f"`http` server has been started on port {port}.")
 
@@ -51,14 +52,12 @@ def run_https_server(scenario, port):
     app.config.update(
         SCENARIO=HttpScenario[scenario],
     )
-    cert, pkey = generate_devel_ssl_pair()
     GunicornServer(
         app=app,
         bind=f"127.0.0.1:{port}",
         worker_class="gthread",
-        threads=4,
-        certfile=str(cert),
-        keyfile=str(pkey),
+        threads=8,
+        ssl=True,
+        accesslog="-",
     ).run()
-
     logger.debug(f"`https` server has been started on port {port}.")
