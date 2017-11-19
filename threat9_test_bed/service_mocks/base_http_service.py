@@ -1,10 +1,11 @@
 import logging
+import multiprocessing
 import socket
-import threading
 import time
-from wsgiref.simple_server import make_server
 
 from flask import Flask
+
+from ..gunicorn_server import GunicornServer
 
 logger = logging.getLogger(__name__)
 
@@ -14,8 +15,13 @@ class BaseHttpService:
         self.host = host
         self.port = port
         self.app = app
-        self.server = make_server(self.host, self.port, self.app)
-        self.server_thread = threading.Thread(target=self.server.serve_forever)
+        self.server = GunicornServer(
+            app=app,
+            bind=f"{self.host}:{self.port}",
+            worker_class="gthread",
+            threads=4,
+        )
+        self.server_process = multiprocessing.Process(target=self.server.run)
 
     def _wait_for_service(self):
         elapsed_time = 0
@@ -24,7 +30,7 @@ class BaseHttpService:
             s = socket.socket()
             s.settimeout(1)
             try:
-                s.connect(self.server.server_address)
+                s.connect((self.host, self.port))
             except (ConnectionRefusedError, ConnectionAbortedError):
                 elapsed_time = time.time() - start_time
                 s.close()
@@ -37,16 +43,15 @@ class BaseHttpService:
 
     def __enter__(self):
         logger.debug(f"Starting {self}...")
-        self.server_thread.start()
+        self.server_process.start()
         self._wait_for_service()
         logger.debug(f"{self} has been started.")
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         logger.debug(f"Terminating {self}...")
-        self.server.shutdown()
-        self.server_thread.join()
-        self.server.server_close()
+        self.server_process.terminate()
+        self.server_process.join()
         logger.debug(f"{self} has been terminated.")
 
     def __repr__(self):
