@@ -85,6 +85,16 @@ def trash_target():
         yield http_service
 
 ```
+You can serve `HttpScenarioService` using adhoc SSL certificate by setting
+`ssl` keyword argument to `True`:
+
+```python
+@pytest.fixture(scope="session")
+def trash_target():
+    with HttpScenarioService("127.0.0.1", 8443, HttpScenario.TRASH, 
+                             ssl=True) as http_service:
+        yield http_service
+```
 
 ## Services
 ### `http`

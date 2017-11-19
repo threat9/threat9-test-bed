@@ -75,7 +75,7 @@ class GunicornBasedHttpService(BaseHttpService):
             app=app,
             bind=f"{host}:{port}",
             worker_class="gthread",
-            threads=12,
+            threads=8,
             ssl=ssl,
             accesslog="-",
         )
