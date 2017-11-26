@@ -8,7 +8,7 @@ from wsgiref.simple_server import make_server
 
 from flask import Flask
 
-from ..gunicorn_server import GunicornServer
+from threat9_test_bed.http_service.gunicorn_server import GunicornServer
 
 logger = logging.getLogger(__name__)
 
