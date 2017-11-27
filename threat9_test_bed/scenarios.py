@@ -18,6 +18,7 @@ class HttpScenario(Enum):
 
 @unique
 class TelnetScenario(Enum):
+    GENERIC = "generic"
     AUTHORIZED = "authorized"
     NOT_AUTHORIZED = "not_authorized"
     TIMEOUT = "timeout"

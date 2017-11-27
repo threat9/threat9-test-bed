@@ -10,7 +10,9 @@ class TelnetServer:
         self.loop = asyncio.get_event_loop()
 
         coro = self.loop.create_server(
-            TelnetServerClientProtocol, host, port
+            lambda: TelnetServerClientProtocol(scenario),
+            host,
+            port
         )
         self.server = self.loop.run_until_complete(coro)
 

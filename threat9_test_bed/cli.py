@@ -78,6 +78,6 @@ def run_telnet_server(scenario, port):
     TelnetServer(
         host="127.0.0.1",
         port=port,
-        scenario=scenario
+        scenario=TelnetScenario[scenario]
     ).run()
     logger.debug(f"`telnet` server has been started on port {port}.")
