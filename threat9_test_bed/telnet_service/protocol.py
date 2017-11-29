@@ -1,10 +1,13 @@
 import asyncio
+import logging
 import time
+import typing
 
 from faker import Faker
 
 from threat9_test_bed.scenarios import TelnetScenario
 
+logger = logging.getLogger(__name__)
 faker = Faker()
 
 
@@ -48,6 +51,8 @@ class TelnetServerClientProtocol(asyncio.Protocol):
         self.password = None
         self.authorized = False
 
+        self._command_mocks = {}
+
         if self.scenario == TelnetScenario.NOT_AUTHORIZED:
             self.creds = ()
         elif self.scenario == TelnetScenario.AUTHORIZED:
@@ -64,19 +69,25 @@ class TelnetServerClientProtocol(asyncio.Protocol):
     def prompt(self):
         return f"{self.login}@target:~$ "
 
-    def connection_made(self, transport):
+    def connection_made(self, transport: asyncio.Transport):
         if self.scenario == TelnetScenario.TIMEOUT:
             time.sleep(60 * 60)
 
         self.remote_address = transport.get_extra_info('peername')
         self.transport = transport
         self.transport.write(b"Login: ")
-        print(f"Connection from {self.remote_address}")
+        logger.debug(f"Connection from {self.remote_address}")
 
     @authorized
-    def data_received(self, data):
-        print(f'{self.remote_address} send: {data}')
-        self.transport.write(
-            f"{faker.paragraph(variable_nb_sentences=True)}\r\n"
-            f"{self.prompt}".encode()
+    def data_received(self, data: bytes):
+        logger.debug(f'{self.remote_address} send: {data}')
+        command = data.decode().strip()
+        handler = self._command_mocks.get(
+            command, lambda: faker.paragraph(variable_nb_sentences=True)
         )
+        self.transport.write(
+            f"{handler()}\r\n"f"{self.prompt}".encode()
+        )
+
+    def add_command_handler(self, command: str, handler: typing.Callable):
+        self._command_mocks[command] = handler

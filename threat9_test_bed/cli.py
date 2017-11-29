@@ -2,6 +2,7 @@ import logging
 
 import click
 
+from threat9_test_bed.telnet_service.protocol import TelnetServerClientProtocol
 from .http_service.app import app
 from .http_service.gunicorn_server import GunicornServer
 from .scenarios import HttpScenario, TelnetScenario
@@ -78,6 +79,6 @@ def run_telnet_server(scenario, port):
     TelnetServer(
         host="127.0.0.1",
         port=port,
-        scenario=TelnetScenario[scenario]
+        protocol=lambda: TelnetServerClientProtocol(TelnetScenario[scenario]),
     ).run()
     logger.debug(f"`telnet` server has been started on port {port}.")
