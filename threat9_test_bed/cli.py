@@ -2,10 +2,10 @@ import logging
 
 import click
 
-from threat9_test_bed.telnet_service.protocol import TelnetServerClientProtocol
 from .http_service.app import app
 from .http_service.gunicorn_server import GunicornServer
 from .scenarios import HttpScenario, TelnetScenario
+from .telnet_service.protocol import TelnetServerClientProtocol
 from .telnet_service.telnet_server import TelnetServer
 
 logger = logging.getLogger(__name__)
