@@ -149,6 +149,7 @@ def trash_target():
                              HttpScenario.TRASH) as http_service:
         yield http_service
 ```
+
 ## Services
 ### `http`
 ```bash
