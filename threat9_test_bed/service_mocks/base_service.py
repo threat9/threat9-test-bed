@@ -18,7 +18,8 @@ class BaseService:
             s.settimeout(1)
             try:
                 s.connect((self.host, self.port))
-            except (ConnectionRefusedError, ConnectionAbortedError):
+            except (ConnectionRefusedError, ConnectionAbortedError,
+                    socket.timeout):
                 elapsed_time = time.time() - start_time
                 s.close()
             else:
