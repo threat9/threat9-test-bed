@@ -41,6 +41,7 @@ setup(
         "tests": [
             "flake8",
             "isort",
+            "unify"
         ]
     },
     classifiers=[
