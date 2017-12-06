@@ -22,7 +22,6 @@ jobs:
           name: Lint
           command: |
             source ~/venv/bin/activate
-            ls
             flake8
             isort --check-only --diff
             unify --check-only --quote \" -r .
