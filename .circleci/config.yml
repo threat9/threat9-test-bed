@@ -12,20 +12,20 @@ jobs:
             sudo apt-get install python3.6
             sudo apt-get install python3.6-dev
             sudo apt-get install python3.6-venv
-            python3.6 -m venv venv
+            python3.6 -m venv ~/venv
       - run:
           name: Install dependencies
           command: |
-            source venv/bin/activate
+            source ~/venv/bin/activate
             pip install .[tests]
       - run:
           name: Lint
           command: |
-            source venv/bin/activate
+            source ~/venv/bin/activate
             ls
-            flake8 threat9_test_bed/
-            isort --check-only --diff threat9_test_bed/
-            unify --check-only --quote \" -r threat9_test_bed/
+            flake8
+            isort --check-only --diff
+            unify --check-only --quote \" -r .
       - run:
           name: Run tests
           command: |
