@@ -4,7 +4,7 @@ import requests
 
 from threat9_test_bed.scenarios import HttpScenario
 from threat9_test_bed.service_mocks.http_scenario_service import (
-    HttpScenarioService
+    HttpScenarioService,
 )
 
 
