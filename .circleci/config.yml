@@ -22,9 +22,9 @@ jobs:
           name: Lint
           command: |
             source venv/bin/activate
-            flake8
-            isort --check-only --diff
-            unify --check-only --quote \" -r .
+            flake8 threat9_test_bed/
+            isort --check-only --diff threat9_test_bed/
+            unify --check-only --quote \" -r threat9_test_bed/
       - run:
           name: Run tests
           command: |
