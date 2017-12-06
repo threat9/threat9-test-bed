@@ -28,5 +28,5 @@ jobs:
       - run:
           name: Run tests
           command: |
-            source venv/bin/activate
+            source ~/venv/bin/activate
             py.test -vv tests/
