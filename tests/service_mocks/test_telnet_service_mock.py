@@ -125,12 +125,6 @@ def test_telnet_service_mock_add_banner():
         _, match_object, _ = tn.expect([banner], 1.0)
         assert match_object
 
-        tn.expect([b"Login: ", b"login: "], 1.0)
-        tn.write(b"admin" + b"\r\n")
-
-        tn.expect([b"Password: ", b"password"], 1.0)
-        tn.write(b"admin" + b"\r\n")
-
-        _, match_object, foo = tn.expect([b"admin@target:~\$"], 2.0)
+        _, match_object, foo = tn.expect([b"Login: ", b"login: "], 1.0)
         assert match_object, foo.decode()
         tn.close()
